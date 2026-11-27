@@ -245,10 +245,15 @@ The image tag is supplied via `INGSTR_VERSION` in `secrets.env` — no compose.y
 # On otter:
 ORG=arc
 INGSTR_DIR=~/docker/ingstr/${ORG}
-docker pull ghcr.io/onemorerabbit/ingstr-app:v0.2.0
-sed -i 's|^INGSTR_VERSION=.*|INGSTR_VERSION=v0.2.0|' ${INGSTR_DIR}/secrets.env
+VERSION=v0.2.6        # the current release; see release-notes.md
+docker pull ghcr.io/onemorerabbit/ingstr-app:${VERSION}
+sed -i "s|^INGSTR_VERSION=.*|INGSTR_VERSION=${VERSION}|" ${INGSTR_DIR}/secrets.env
 cd ${INGSTR_DIR} && docker compose --env-file secrets.env run --rm -T ingstr health
 ```
+
+**Two tags must not be deployed.** `v0.2.0` reports its own version as
+`0.1.1`, and `v0.2.4` has no image at all — its build failed, so a pull of it
+cannot succeed. `release-notes.md` says so against each of them.
 
 `INGSTR_VERSION` has no default and omitting it fails the run. That is deliberate: the tag decides what code runs, so it is declared, never guessed. Pin an exact tag; it also makes rollbacks trivial.
 

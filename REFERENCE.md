@@ -10,11 +10,23 @@ This reference is in two parts:
 - **[Part 1 — Usage Manual](#part-1--usage-manual):** how to run Ingstr, config schemas, how to set up a new org, CLI reference, troubleshooting.
 - **[Part 2 — Application Reference](#part-2--application-reference):** what Ingstr is, hard boundaries, classification flow, data contracts, deployment topology.
 
-Other authoritative documents:
-- [`ingstr-brief-v0.1.md`](../ingstr-brief-v0.1.md) (one directory up) — original build brief, source of truth for application contracts.
-- [PLATFORM_HANDOFF.md](../PLATFORM_HANDOFF.md) — Ansible deployment contract for the platform team.
-- [Platform pushback.md](../Platform%20pushback.md) — platform-side decisions on top of the handoff.
-- [README.md](README.md) — short user-facing entry; this REFERENCE supersedes it for depth.
+**The authoritative documents are in the Atlas vault**, not here. This file is
+a usage manual; where it and a contract disagree, the contract is right.
+
+- `components/ingstr/docs/ingstr-architecture-v0_7.md` — what ingstr does, as
+  built, saying which release each capability is in.
+- `components/ingstr/docs/provides/ingstr-deploy-v0_8.md` — the deployment
+  surface: configuration, exit codes, what must exist before a run.
+- `components/ingstr/docs/provides/qdrant-collection-contract-v0_4.md` — what
+  a reader of the collection may rely on.
+- [release-notes.md](release-notes.md) — one entry per tag.
+- [README.md](README.md) — short user-facing entry; this file goes deeper.
+
+The three documents this list used to name — `ingstr-brief-v0.1.md`,
+`PLATFORM_HANDOFF.md` and `Platform pushback.md` — **are not in this repo and
+have not been since July**. They are kept unchanged in the vault at
+`components/ingstr/docs/archive/triage-2026-07/`, for history and not for
+building against.
 
 ---
 
@@ -125,7 +137,7 @@ Validation is strict — pydantic v2 with `extra="forbid"`. Unknown keys, missin
 Per-org environment variables, read by `docker compose --env-file secrets.env`. Values substitute into `compose.yml` and (for `QDRANT_RW_API_KEY`) flow into the container's environment.
 
 ```env
-INGSTR_VERSION=v0.1.0-rc1                 # image tag
+INGSTR_VERSION=v0.2.6                     # image tag; no default, see release-notes.md
 QDRANT_RW_API_KEY=<per-org write key>
 QDRANT_NETWORK=qdrant_arc_net             # external Docker network name (created by Qdrant compose)
 ORG_DATA_NFS_ADDR=10.0.0.10               # NFS server IP
@@ -235,7 +247,7 @@ Errors during a per-file step are recorded in the `state.files.last_error` colum
 
 ## 1.7 Image versioning and upgrades
 
-Tags follow semver with optional pre-release suffixes (`-alpha`, `-beta`, `-rc1`). The image tag is supplied via `INGSTR_VERSION` in `secrets.env` — no compose edit needed for upgrades:
+A release is a tag `vMAJOR.MINOR.PATCH` on `main` (constitution §12). **No `rc`, `alpha` or `beta` labels** — earlier versions of this file described them and they are no longer allowed. The image tag is supplied via `INGSTR_VERSION` in `secrets.env` — no compose edit needed for upgrades:
 
 ```bash
 docker pull ghcr.io/onemorerabbit/ingstr-app:vX.Y.Z
@@ -557,6 +569,6 @@ When upgrading `unstructured`, check its release notes for any new lazy-loaded m
 
 ## 2.12 Versioning
 
-Semver. Pre-release suffixes (`-alpha`, `-beta`, `-rc1`) for non-stable tags. The image tag is what consumers pin via `INGSTR_VERSION`. `:latest` only updates for non-prerelease tags on the default branch.
+Semver, and **no pre-release suffixes**: a release is a tag `vMAJOR.MINOR.PATCH` on `main`. The image tag is what consumers pin via `INGSTR_VERSION`. `:latest` follows the default branch and must not be deployed — pin the exact tag, which is also what makes a rollback one line.
 
 The brief, this REFERENCE, and the Qdrant point payload schema (§2.6) are the three documents that define application contracts. Changes to any of them are breaking unless additive in a backwards-compatible way.

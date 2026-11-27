@@ -52,6 +52,11 @@ mojibake, which is embedded and searchable and wrong.
 (166 files) and the files needing LibreOffice (20) are image-size decisions
 for the operator.
 
+**Action:** **add `fallback_encodings` to each org that has files which are not
+UTF-8** — on ARC, `fallback_encodings: [cp1252]` under `source:`. That alone
+indexes the 20 affected files on the next ordinary run, with no new image.
+Deploy v0.2.6 to parse RTF files and to see the new count.
+
 ## v0.2.5 — 2026-11-19
 
 **TL;DR:** v0.2.4 is tagged and **has no image**: its build failed on the
@@ -71,6 +76,9 @@ than a build on a release day. Nothing else differs from v0.2.4.
 months and fails on the day of a release. This one caught a real fault at the
 right moment and the lesson is where the fixture lives, not whether to have
 the check.
+
+**Action:** everything v0.2.4's entry asks for, and **run this version rather
+than v0.2.4**, which cannot be pulled.
 
 ## v0.2.4 — 2026-11-19 — TAGGED, NO IMAGE
 
@@ -167,6 +175,11 @@ withheld, never the value and never the path. It is a net, not a guarantee.
 
 Also in this release: `zstandard`, for Codex's archived conversations, and the
 image self-test now reads a compressed conversation at build time.
+
+**Action:** **do not deploy this tag — it has no image.** Take v0.2.5 or later
+instead, which carries the same code. When agent folders are wanted, the three
+changes above are required, each of which stops the run with a message naming
+the fix; an org with no agent folders needs nothing.
 
 ## v0.2.3 — 2026-11-14
 

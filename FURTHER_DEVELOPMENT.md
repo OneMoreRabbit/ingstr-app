@@ -1,12 +1,16 @@
 # Further Development — Ingstr
 
-> Living backlog of work for Ingstr beyond the v0.1.0-rc1 cut. Compiled
-> from the brief's §14 (out of scope), surviving placeholders in the
-> codebase, decisions made during build that left rough edges, and
-> open platform questions that may produce Ingstr-side work.
+> Living backlog of work for Ingstr. Compiled from the original brief's §14
+> (out of scope), surviving placeholders in the codebase, decisions made
+> during build that left rough edges, and open platform questions that may
+> produce Ingstr-side work.
 >
-> Status as of 2026-04-30 — first all-OK real-services health check
-> on otter just passed; real ingest still pending.
+> **Dated 2026-04-30 and kept as it was written.** It was compiled before any
+> release; ingstr has shipped nine tags since, and several items below are
+> done. What is true today is in `release-notes.md` and in the vault's
+> `ingstr-architecture-v0_7.md` — read those first and this one for what has
+> not been picked up. Items known to be done are marked **DONE** with the
+> release that did them.
 
 This is **not** a roadmap. There's no commitment to deliver any of these.
 It's a captured list so they don't get lost between sessions or platform
@@ -23,7 +27,7 @@ Items required to drop the `-rc1` suffix and tag a true stable.
 > aside.** A1 and A2 below remain open, and the tag does not represent the stable milestone
 > they define. They stay the real checklist for a trustworthy ingstr; the next release that
 > claims stability must actually close them. See the `v0.1.0` entry in
-> [CHANGELOG.md](CHANGELOG.md).
+> [release-notes.md](release-notes.md).
 
 ### A1. Real ingest end-to-end on otter
 
@@ -34,9 +38,11 @@ Qdrant container, landing real chunks with the right payloads, then
 **Why:** `health` proves connectivity; `ingest` proves the entire pipeline
 including parse, chunk, embed, point construction, upsert, and state.
 
-**State:** Pending. Last we left off, `health` returned all `[OK]`. Next
-steps: `ingest --dry-run`, then `ingest`, then `stats`. Sequence in
-[REFERENCE.md §1.4](REFERENCE.md#14-setting-up-a-new-org).
+**State: DONE.** ARC has been indexed end to end on otter: 107,182 passages
+on v0.1.1 at the restore (2026-11-13), and 157,809 points on v0.2.5 with
+`qwen3-embedding:4b` in the full rebuild (estate-manage via arch, 2026-11-20).
+`stats` reads `chunks stored` from Qdrant itself, which is what makes the two
+counts a check rather than one number twice.
 
 **Ref:** Brief §15 (Definition of done).
 
@@ -74,7 +80,12 @@ been exercised against a real Qdrant. The `set_payload`-without-reembed
 path in particular is a brief contract that's unit-tested but not yet
 seen in production.
 
-**State:** Pending. Run after A1 succeeds.
+**State: partly done, and the rest is still true.** The orphan-deletion path
+has run on otter — a full run removed 147 orphans on 2026-11-15 and 2 more in
+run 377 on 2026-11-17 — and the unchanged-hash skip is every ordinary run
+there. **The `set_payload`-without-re-embed path has still never been seen
+against a real Qdrant**; it is unit-tested only, and that is the part of this
+item that remains.
 
 ### A4. PyPI publishing (per brief §3)
 
@@ -611,14 +622,19 @@ notes.
 - [`README.md`](README.md) — short user-facing entry
 - [`REFERENCE.md`](REFERENCE.md) — full reference (Part 1 usage, Part 2
   architecture)
-- [`../ingstr-brief-v0.1.md`](../ingstr-brief-v0.1.md) — original build
-  brief; §14 is the canonical "out of scope" list
-- [`../PLATFORM_HANDOFF.md`](../PLATFORM_HANDOFF.md) — platform team's
-  contract for Ansible deploy
-- [`../Platform pushback.md`](../Platform%20pushback.md) — platform-side
-  decisions on top of the handoff
-- [`../proxy-brief-input.md`](../proxy-brief-input.md) — input to the
-  proxy build; reuses Ingstr's patterns
+- [`release-notes.md`](release-notes.md) — one entry per tag
+- **In the Atlas vault, which is authoritative where this file and a contract
+  disagree:** `components/ingstr/docs/ingstr-architecture-v0_7.md`,
+  `components/ingstr/docs/provides/ingstr-deploy-v0_8.md`,
+  `components/ingstr/docs/provides/qdrant-collection-contract-v0_4.md`
+
+**The four documents this list used to name are not in this repo.**
+`ingstr-brief-v0.1.md`, `PLATFORM_HANDOFF.md`, `Platform pushback.md` and
+`proxy-brief-input.md` were archived in July and are kept unchanged in the
+vault at `components/ingstr/docs/archive/triage-2026-07/`. Sections of this
+document still cite `PLATFORM_HANDOFF §10` and `§11` for questions it raised;
+those citations are history, and the questions they name are either answered
+in `ingstr-deploy-v0_8.md` or still open below.
 
 ---
 
